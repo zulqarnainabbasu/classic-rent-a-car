@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic - Rent a Car</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0,0,0);
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        #bookingForm input, #bookingForm select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+        #bookingForm button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        /* Sticky Buttons */
+        .sticky-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .sticky-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .sticky-btn:hover {
+            transform: scale(1.1);
+        }
+        .whatsapp-btn {
+            background-color: #25D366;
+        }
+        .phone-btn {
+            background-color: #007bff;
+        }
+        /* Gallery Section */
+        .gallery-section {
+            padding: 60px 20px;
+            background: #f8f9fa;
+        }
+        .gallery-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .gallery-header h2 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .gallery-header p {
+            font-size: 16px;
+            color: #666;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        .gallery-overlay-text {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        /* Fullscreen Modal */
+        .gallery-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            overflow: auto;
+        }
+        .gallery-modal-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gallery-modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        .gallery-modal-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 2001;
+            transition: color 0.3s;
+        }
+        .gallery-modal-close:hover,
+        .gallery-modal-close:focus {
+            color: #bbb;
+        }
+        .gallery-modal-nav {
+            position: fixed;
+            top: 50%;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            padding: 10px 20px;
+            background-color: rgba(0,0,0,0.5);
+            border: none;
+            transition: background-color 0.3s;
+            z-index: 2002;
+            pointer-events: auto;
+        }
+        .gallery-modal-nav:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+        .gallery-modal-prev {
+            left: 20px;
+            transform: translateY(-50%);
+        }
+        .gallery-modal-next {
+            right: 20px;
+            transform: translateY(-50%);
+        }
+        .gallery-modal-counter {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 16px;
+            background-color: rgba(0,0,0,0.6);
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        .estimator-section {
+            padding: 60px 20px;
+            background: #fff;
+        }
+        .estimator-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .estimator-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .estimator-header h2 {
+            font-size: 34px;
+            color: #222;
+            margin-bottom: 10px;
+        }
+        .estimator-header p {
+            color: #555;
+            font-size: 16px;
+        }
+        .estimator-card {
+            background: #f8f9fa;
+            border-radius: 14px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .estimator-left,
+        .estimator-right {
+            display: grid;
+            gap: 24px;
+        }
+        .estimator-field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .estimator-field label {
+            color: #333;
+            font-weight: 600;
+        }
+        .estimator-field select,
+        .estimator-field input {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            background: white;
+            outline: none;
+        }
+        .estimator-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .estimator-result div {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04);
+        }
+        .estimator-result p {
+            margin: 0 0 10px;
+            color: #777;
+        }
+        .estimator-result strong {
+            display: block;
+            font-size: 28px;
+            color: #111;
+        }
+        .estimator-image-card {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            border-radius: 18px;
+        }
+        .estimator-image-card img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            max-height: 420px;
+            border-radius: 18px;
+            object-fit: cover;
+            box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+            display: block;
+        }
+        #estimatorBook {
+            padding: 16px 22px;
+            border-radius: 10px;
+            background: #1c1f4a;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background 0.25s ease;
+            width: 100%;
+            min-width: 0;
+        }
+        #estimatorBook:hover {
+            background: #0f1240;
+        }
+        @media (max-width: 900px) {
+            .estimator-card {
+                grid-template-columns: 1fr;
+                width: 100%;
+            }
+            .estimator-left,
+            .estimator-right,
+            .estimator-field,
+            .estimator-result,
+            #estimatorBook {
+                width: 100%;
+                min-width: 0;
+            }
+            .estimator-result {
+                grid-template-columns: 1fr;
+            }
+            .estimator-image-card img {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+        @media (max-width: 768px) {
+            .estimator-card {
+                padding: 20px;
+                gap: 18px;
+            }
+            .estimator-field select,
+            .estimator-field input {
+                padding: 12px;
+                font-size: 15px;
+            }
+            .estimator-field label {
+                font-size: 14px;
+            }
+            .estimator-result div {
+                padding: 18px;
+            }
+            #estimatorBook {
+                font-size: 16px;
+                padding: 15px 18px;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .gallery-modal-nav {
+                font-size: 20px;
+                padding: 5px 10px;
+            }
+            .gallery-modal-close {
+                font-size: 30px;
+                top: 20px;
+                right: 20px;
+            }
+            .gallery-modal-prev,
+            .gallery-modal-next {
+                left: 10px;
+                right: 10px;
+            }
+        }
+        @media (max-width: 520px) {
+            .estimator-section {
+                padding: 40px 12px;
+            }
+            .estimator-header h2 {
+                font-size: 26px;
+            }
+            .estimator-card {
+                padding: 16px;
+                gap: 16px;
+            }
+            .estimator-image-card {
+                margin-bottom: 18px;
+            }
+            .estimator-image-card img {
+                width: 100%;
+                height: auto;
+                border-radius: 14px;
+            }
+            .estimator-result div {
+                padding: 14px;
+            }
+            .estimator-field select,
+            .estimator-field input {
+                font-size: 14px;
+            }
+            #estimatorBook {
+                font-size: 15px;
+                padding: 14px;
+            }
+        }
+    </style>
+
+</head>
+
+<body id="home">
+    <header class="navbar">
+        <div class="nav-container">
+
+            <!-- LOGO -->
+            <div class="logo">
+                <img src="classic-rent-a-car-logo.png" alt="Pakistan Car Rentals">
+            </div>
+
+            <!-- MENU -->
+            <nav class="nav-menu" id="navMenu">
+                <a href="#home" class="active">Home</a>
+                <a href="#about">About Us</a>
+                <a href="#rental">Rental Vehicles Fleet</a>
+                <a href="#service">Services</a>
+                <a href="#contact">Contact Us</a>
+            </nav>
+
+            <!-- RIGHT BUTTONS -->
+            <div class="nav-buttons">
+                <a href="#rental" class="btn dark">
+                    <span class="icon">👤</span> Rental Vehicles Fleet
+                </a>
+                <a href="#contact" class="btn red">
+                    <span class="icon">🔒</span> Contact Us
+                </a>
+            </div>
+
+            <!-- MOBILE TOGGLE -->
+            <div class="menu-toggle" id="menuToggle">
+                ☰
+            </div>
+
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-content">
+
+            <!-- LEFT TEXT -->
+            <div class="hero-text">
+                <h1>
+                    Best <br>
+                    <span>Pakistan Car Rentals</span>
+                </h1>
+
+                <p>
+                    Pakistan Car Rentals offers a wide range of vehicles on rent across major
+                    cities like Islamabad, Rawalpindi, Lahore, Peshawar, Faisalabad, Mirpur
+                    and Karachi. Whether you need a car for business trips, family vacations,
+                    or local city tours, our car rental services provide well-maintained vehicles.
+                </p>
+
+                <a href="#gallery" class="btn-outline">
+                    View All Cars →
+                </a>
+            </div>
+
+            <!-- RIGHT IMAGE -->
+            <div class="hero-image">
+                <img src="landcruiser-classic-rent-a-car-islamabad.png" alt="Car">
+            </div>
+        </div>
+
+
+    </section>
+
+
+    <section class="search-section">
+        <form class="search-container">
+
+            <!-- Pickup Location -->
+            <div class="field">
+                <label>Pickup Location</label>
+                <div class="input-box">
+                    <select required>
+                        <option value="">All Location</option>
+                        <option>Islamabad</option>
+                        <option>Lahore</option>
+                        <option>Karachi</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pickup Date -->
+            <div class="field">
+                <label>Pickup Date</label>
+                <div class="input-box">
+                    <input type="date" required>
+                </div>
+            </div>
+
+            <!-- Return Date -->
+            <div class="field">
+                <label>Return Date</label>
+                <div class="input-box">
+                    <input type="date" required>
+                </div>
+            </div>
+
+            <!-- Button -->
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+        </form>
+    </section>
+
+    <section class="rental-sec" id="rental">
+        <div class="rental-wrap">
+
+            <h2 class="rental-title">Our Luxury Car Rental Fleet</h2>
+            <p class="rental-sub">
+                Explore our premium collection of luxury vehicles available for rent in Islamabad, Rawalpindi, Lahore, Karachi & more
+            </p>
+
+            <!-- Tabs -->
+            <div class="rental-tabs">
+                <button class="rental-tab active" data-filter="all">All Cars</button>
+                <button class="rental-tab" data-filter="landcruiser">Land Cruiser</button>
+                <button class="rental-tab" data-filter="prado">Prado</button>
+                <button class="rental-tab" data-filter="mercedes">Mercedes</button>
+            </div>
+
+            <!-- Grid -->
+            <div class="rental-grid" id="rentalGrid">
+
+               
+
+                <div class="rental-card" data-cat="landcruiser">
+                    <img src="landcruiser-3.jpg">
+                    <div class="rental-info">
+                        <h3>Toyota Land Cruiser v8</h3>
+                        <div class="rental-meta"><span>Automatic</span><span>5 Seats</span></div>
+                        <p>Starting From <strong>Rs15000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+                <div class="rental-card" data-cat="prado">
+                    <img src="landcruiser-4.jpg">
+                    <div class="rental-info">
+                        <h3>Prado TX
+                        </h3>
+                        <div class="rental-meta"><span>Automatic</span><span>5 Seats</span></div>
+                        <p>Starting From <strong>Rs16000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+                <div class="rental-card" data-cat="landcruiser">
+                    <img src="landcruiser-5.jpg">
+                    <div class="rental-info">
+                        <h3>Fortuner</h3>
+                        <div class="rental-meta"><span>Manual</span><span>7 Seats</span></div>
+                        <p>Starting From <strong>Rs15000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+                <div class="rental-card" data-cat="prado">
+                    <img src="landcruiser-2.jpg">
+                    <div class="rental-info">
+                        <h3>Audi A6
+                        </h3>
+                        <div class="rental-meta"><span>Hybrid</span><span>5 Seats</span></div>
+                        <p>Starting From <strong>Rs50,000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+                <!-- TOYOTA -->
+                <div class="rental-card" data-cat="landcruiser">
+                    <img src="landcruiser-pradoTX-weddingfunction.webp">
+                    <div class="rental-info">
+                        <h3>Landcruiser Prado TX
+                        </h3>
+                        <div class="rental-meta"><span>Auto</span><span>5 Seats</span></div>
+                        <p>Starting From <strong>Rs15000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+                <!-- Mercedes-->
+                <div class="rental-card" data-cat="mercedes">
+                    <img src="landcruiser-1.jpg">
+                    <div class="rental-info">
+                        <h3>Mercedes c200 convertible
+                        </h3>
+                        <div class="rental-meta"><span>Auto</span><span>4 Seats</span></div>
+                        <p>Starting From <strong>Rs120,000/day</strong></p>
+                        <a href="#" class="rental-btn">Rent Now</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+     <!-- Gallery Section -->
+    <section class="gallery-section" id="gallery">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <h2>Car Gallery</h2>
+                <p>Explore our beautiful collection of luxury vehicles</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item" data-fullscreen="landcruiser-classic-rent-a-car-islamabad.png">
+                    <img src="landcruiser-3.jpg" alt="Toyota Land Cruiser v8">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+                <div class="gallery-item" data-fullscreen="landcruiser-4.jpg">
+                    <img src="landcruiser-4.jpg" alt="Prado TX">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+                <div class="gallery-item" data-fullscreen="landcruiser-5.jpg">
+                    <img src="landcruiser-5.jpg" alt="Fortuner">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+                <div class="gallery-item" data-fullscreen="landcruiser-2.jpg">
+                    <img src="landcruiser-2.jpg" alt="Audi A6">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+                <div class="gallery-item" data-fullscreen="landcruiser-pradoTX-weddingfunction.webp">
+                    <img src="landcruiser-pradoTX-weddingfunction.webp" alt="Landcruiser Prado TX">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+                <div class="gallery-item" data-fullscreen="landcruiser-1.jpg">
+                    <img src="landcruiser-1.jpg" alt="Mercedes c200 convertible">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-text">View Full Screen</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="rcs-section" id="service">
+        <div class="rcs-container">
+
+            <h2 class="rcs-title">Our Car Rental Service in Pakistan</h2>
+            <p class="rcs-sub">
+                Experience the best car rental services by Classic rent a car for Islamabad, Rawalpindi,
+                Lahore, Faisalabad, Peshawar, Karachi & Mirpur Pakistan.
+            </p>
+
+            <!-- Slider -->
+            <div class="rcs-slider-wrap">
+
+                <button class="rcs-arrow rcs-left">&#8592;</button>
+
+                <div class="rcs-slider" id="rcsSlider">
+
+                    <div class="rcs-card">
+                        <img src="sedan.png">
+                        <h4>Sedan</h4>
+                        <span>10 Cars</span>
+                    </div>
+
+                    <div class="rcs-card">
+                        <img src="sport-coune.png">
+                        <h4>Sports Coupe</h4>
+                        <span>1 Car</span>
+                    </div>
+
+                    <div class="rcs-card">
+                        <img src="suv.png">
+                        <h4>SUVs</h4>
+                        <span>9 Cars</span>
+                    </div>
+
+                    <div class="rcs-card">
+                        <img src="bike.png">
+                        <h4>Bike</h4>
+                        <span>1 Car</span>
+                    </div>
+
+                    <div class="rcs-card">
+                        <img src="landcruiser-icon.png">
+                        <h4>Land Cruiser</h4>
+                        <span>2 Cars</span>
+                    </div>
+
+                </div>
+
+                <button class="rcs-arrow rcs-right">&#8594;</button>
+
+            </div>
+
+            <!-- CTA -->
+            <div class="rcs-btn-wrap">
+                <a href="#gallery" class="rcs-btn">View all Cars →</a>
+            </div>
+
+        </div>
+    </section>
+  <!-- Gallery Fullscreen Modal -->
+    <div id="galleryModal" class="gallery-modal">
+        <span class="gallery-modal-close">&times;</span>
+        <button class="gallery-modal-nav gallery-modal-prev">&#10094;</button>
+        <button class="gallery-modal-nav gallery-modal-next">&#10095;</button>
+        <div class="gallery-modal-content">
+            <img id="galleryModalImage" class="gallery-modal-image" src="" alt="">
+        </div>
+        <div class="gallery-modal-counter">
+            <span id="galleryCounter">1</span> / <span id="galleryTotal">6</span>
+        </div>
+    </div>
+
+    <!-- Price Estimator Section -->
+    <section class="estimator-section" id="estimator">
+        <div class="estimator-container">
+            <div class="estimator-header">
+                <h2>Rental Price Estimator</h2>
+                <p>Choose a car and duration, then get an instant total cost estimate.</p>
+            </div>
+            <div class="estimator-card">
+                <div class="estimator-left">
+                    <div class="estimator-image-card">
+                        <img id="estimatorImage" src="landcruiser-3.jpg" alt="Toyota Land Cruiser v8">
+                    </div>
+                    <div class="estimator-result">
+                        <div>
+                            <p>Daily Rate</p>
+                            <strong id="dailyRate">Rs15,000</strong>
+                        </div>
+                        <div>
+                            <p>Total Estimate</p>
+                            <strong id="totalEstimate">Rs15,000</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="estimator-right">
+                    <div class="estimator-field">
+                        <label for="estimatorCar">Choose your car</label>
+                        <select id="estimatorCar">
+                            <option value="15000" data-name="Toyota Land Cruiser v8" data-image="landcruiser-3.jpg">Toyota Land Cruiser v8 - Rs15,000/day</option>
+                            <option value="16000" data-name="Prado TX" data-image="landcruiser-4.jpg">Prado TX - Rs16,000/day</option>
+                            <option value="15000" data-name="Fortuner" data-image="landcruiser-5.jpg">Fortuner - Rs15,000/day</option>
+                            <option value="50000" data-name="Audi A6" data-image="landcruiser-2.jpg">Audi A6 - Rs50,000/day</option>
+                            <option value="15000" data-name="Landcruiser Prado TX" data-image="landcruiser-pradoTX-weddingfunction.webp">Landcruiser Prado TX - Rs15,000/day</option>
+                            <option value="120000" data-name="Mercedes c200 convertible" data-image="landcruiser-1.jpg">Mercedes c200 convertible - Rs120,000/day</option>
+                        </select>
+                    </div>
+                    <div class="estimator-field">
+                        <label for="estimatorDays">Number of days</label>
+                        <input type="number" id="estimatorDays" min="1" value="1">
+                    </div>
+                    <button id="estimatorBook" class="btn dark">Book Selected Car</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hcw-section">
+        <div class="hcw-container">
+
+            <h2 class="hcw-title">How Car Rental in Pakistan works</h2>
+            <div class="hcw-divider"></div>
+            <p class="hcw-sub">
+                Classic rent a car offers a simple and secure way to book rental cars anywhere in Pakistan.
+                Choose your ride, provide your details, and confirm your booking within minutes.
+            </p>
+
+            <div class="hcw-grid">
+
+                <!-- Step 1 -->
+                <div class="hcw-card">
+                    <div class="hcw-icon hcw-blue">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <h3>1. Choose Desired Car</h3>
+                    <p>
+                        Browse our wide collection of vehicles including sedans, SUVs, and economy cars.
+                        Pick the one that fits your travel needs and budget.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="hcw-card">
+                    <div class="hcw-icon hcw-orange">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h3>2. Fill Required Details</h3>
+                    <p>
+                        Enter your personal details, pickup/drop-off location, and rental duration.
+                        Select your preferred payment method to proceed.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="hcw-card">
+                    <div class="hcw-icon hcw-dark">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3>3. Confirm & Book</h3>
+                    <p>
+                        Complete your booking and get instant confirmation.
+                        Your selected vehicle will be ready at your chosen location on time.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <section class="facts-section">
+
+        <h2 class="facts-title">Facts By The Numbers</h2>
+        <p class="facts-subtitle">
+            Here are some facts presented in numbers regarding <br>
+            "Pakistan Car Rental"
+        </p>
+
+        <div class="facts-container">
+
+            <!-- Card 1 -->
+            <div class="fact-card">
+                <div class="fact-icon">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+                <div class="fact-text">
+                    <h3>3K+</h3>
+                    <p>Happy Customers</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="fact-card">
+                <div class="fact-icon">
+                    <i class="fa-solid fa-car"></i>
+                </div>
+                <div class="fact-text">
+                    <h3>40+</h3>
+                    <p>Count of Rental Cars</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="fact-card">
+                <div class="fact-icon">
+                    <i class="fa-regular fa-clock"></i>
+                </div>
+                <div class="fact-text">
+                    <h3>24Hours</h3>
+                    <p>Customer Care</p>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="fact-card">
+                <div class="fact-icon">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="fact-text">
+                    <h3>10Yrs+</h3>
+                    <p>in Car Rental Business</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="feature-section">
+
+        <h2 class="feature-title">
+            Rent a car in cheapest rates at Pakistan Car Rental
+        </h2>
+
+        <p class="feature-subtitle">
+            We are innovative and passionate about the work we do.
+        </p>
+
+        <div class="feature-container">
+
+            <!-- Card 1 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-vector-square"></i>
+                </div>
+                <h3>Easy & Fast Booking</h3>
+                <p>
+                    Experience lightning-fast bookings with our streamlined process.
+                    Simply select your location, dates, and vehicle preference,
+                    and you're ready to roll. No fuss, no delays—just instant access
+                    to your dream ride.
+                </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h3>Best Rental Prices</h3>
+                <p>
+                    Our transparent pricing ensures you get the best value for your money,
+                    every time. Enjoy budget-friendly prices without compromising on quality
+                    or service.
+                </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+                <h3>Customer Satisfaction</h3>
+                <p>
+                    100K+ satisfied customers with a diverse fleet, seamless booking,
+                    and attentive support. We're dedicated to making your journey
+                    exceptional. Your happiness drives us forward.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+    <section class="why-section" id="about">
+
+        <h2 class="why-title">Why Pakistan Car Rentals?</h2>
+
+        <p class="why-subtitle">
+            Here are few solid reasons, why our clients always prefer to
+            avail our services again-and-again when they come to Pakistan
+        </p>
+
+        <div class="why-container">
+
+            <!-- Card 1 -->
+            <div class="why-card">
+                <h3>Best Rent a Car in Pakistan</h3>
+                <p>
+                    If you're searching for the best rent a car in Pakistan, you're in the right place.
+                    <strong>Pakistan Car Rentals</strong> offers a variety of reliable and affordable
+                    car rental services catering to both locals and tourists. Whether you're in cities
+                    like Karachi, Lahore, Faisalabad, Peshawar, Rawalpindi, Mirpur, Islamabad or exploring
+                    northern areas, you can find a wide range of vehicles from luxury to economy options.
+                </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="why-card">
+                <h3>Best Rent a Car Price in Pakistan</h3>
+                <p>
+                    Looking for the best rent a car price in Pakistan? With numerous rental services available,
+                    you can find competitive pricing that suits your budget. Whether you're looking for a luxury
+                    vehicle or a budget-friendly option, flexible rates ensure you get the best value for money
+                    without compromising on quality.
+                </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="why-card">
+                <h3>Self Drive & With Driver Rent a Car Service in Pakistan</h3>
+                <p>
+                    Looking for self-drive rent a car services in Pakistan? We offer convenient and flexible
+                    options to meet your travel needs. Whether you're in Islamabad, Rawalpindi, Lahore,
+                    Peshawar, or Karachi, choose from economy to luxury cars with full control over your journey.
+                    Enjoy comfort, safety, and easy booking.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="faq-section" id="faq">
+        <div class="faq-header">
+            <h1>Frequently Asked Questions</h1>
+            <p>Find answers to your questions from our previous answers</p>
+        </div>
+
+        <div class="faq-container">
+
+            <!-- 15 FAQs -->
+            <div class="faq-item">
+                <button class="faq-question">What types of vehicles do you offer for rent?<span
+                        class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>We offer economy, SUVs, luxury cars, vans, and electric vehicles.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">What are the age requirements to rent a car?<span
+                        class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>You must be at least 21 years old. Some vehicles require drivers to be 25+.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Can I rent a car if I don’t live locally?<span
+                        class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, valid ID and license are required regardless of residency.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Is there a mileage limit?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Some rentals include unlimited mileage, others have daily limits.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">What do I need to rent a car?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>You need a valid driver’s license, ID, and a credit or debit card.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Can I return the car after hours?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, after-hours return is available at select locations.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Do you offer insurance?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, we provide several insurance coverage options.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Can I add an additional driver?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, additional drivers can be added for a small fee.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">What happens if I return the car late?<span
+                        class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Late returns may incur additional hourly or daily charges.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Can I cancel my reservation?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, cancellations are allowed depending on the policy.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Do you provide child seats?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, child safety seats are available upon request.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Is fuel included?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Vehicles are provided with fuel and must be returned similarly.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Can I rent a car for a one-way trip?<span
+                        class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, one-way rentals are available between select locations.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">Do you offer long-term rentals?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>Yes, we provide discounted rates for long-term rentals.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">What payment methods are accepted?<span class="faq-icon">⌄</span></button>
+                <div class="faq-answer">
+                    <p>We accept credit cards, debit cards, and some digital payments.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+   
+
+  
+
+    <footer class="footer">
+        <div class="footer-container">
+
+            <!-- About -->
+            <div>
+                <h3>About Company</h3>
+                <div class="map">
+                    <iframe src="https://maps.google.com/maps?q=Islamabad&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+                </div>
+            </div>
+
+            <!-- Cities -->
+            <div>
+                <h3>Rent A Car Cities</h3>
+                <a href="#">Rent A Car in Islamabad</a>
+                <a href="#">Rent A Car in Rawalpindi</a>
+                <a href="#">Rent A Car in Lahore</a>
+                <a href="#">Rent A Car in Faisalabad</a>
+                <a href="#">Rent A Car in Peshawar</a>
+                <a href="#">Rent A Car in Karachi</a>
+                <a href="#">Rent A Car in Mirpur</a>
+            </div>
+
+            <!-- Links -->
+            <div>
+                <h3>Quick Links</h3>
+                <a href="#home">Home</a>
+                <a href="#service">Service</a>
+                <a href="#rental">Rental Vehicles</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact Us</a>
+                <a href="#faq">FAQ</a>
+
+            </div>
+
+            <!-- Contact -->
+            <div id="contact">
+                <h3>Contact Info</h3>
+
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                    <div class="contact-text">03185594817</div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="contact-text">sadiqamin14360@gmail.com</div>
+                </div>
+
+                <div class="socials">
+                    <a href="https://www.facebook.com/profile.php?id=61555629350075" class="facebook"><i
+                            class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/classic_cars_97?igsh=MXBqdzJjcHN6YnB4bQ==" class="instagram"><i
+                            class="fab fa-instagram"></i></a>
+                    <a href="#" class="twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="linkedin"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            2026 © <span>Classic Car Rentals | Designed by <a href="https://zulqarnainabbass.com">ZA Digital
+                    Agency</a></span>
+        </div>
+    </footer>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Book Your Car</h2>
+            <form id="bookingForm">
+                <input type="hidden" id="selectedCar" name="car">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+                <label for="phone">Phone:</label>
+                <input type="tel" id="phone" name="phone" required>
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <label for="pickupDate">Pickup Date:</label>
+                <input type="date" id="pickupDate" name="pickupDate" required>
+                <label for="returnDate">Return Date:</label>
+                <input type="date" id="returnDate" name="returnDate" required>
+                <label for="pickupLocation">Pickup Location:</label>
+                <select id="pickupLocation" name="pickupLocation" required>
+                    <option value="Islamabad">Islamabad</option>
+                    <option value="Rawalpindi">Rawalpindi</option>
+                    <option value="Lahore">Lahore</option>
+                    <option value="Karachi">Karachi</option>
+                </select>
+                <button type="submit">Send to WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sticky Buttons -->
+    <div class="sticky-buttons">
+        <a href="https://wa.me/923185594817" class="sticky-btn whatsapp-btn" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="tel:03185594817" class="sticky-btn phone-btn">
+            <i class="fas fa-phone"></i>
+        </a>
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+
+        menuToggle.onclick = () => {
+            navMenu.classList.toggle('active');
+        };
+
+        document.querySelector(".search-container").addEventListener("submit", function (e) {
+            const pickup = this.querySelector("input[type='date']").value;
+            const returnDate = this.querySelectorAll("input[type='date']")[1].value;
+
+            if (pickup && returnDate && pickup > returnDate) {
+                e.preventDefault();
+                alert("Return date must be after pickup date");
+            }
+        });
+
+
+        const rentalTabs = document.querySelectorAll(".rental-tab");
+        const rentalCards = document.querySelectorAll(".rental-card");
+
+        rentalTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+
+                rentalTabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+
+                const filter = tab.dataset.filter;
+
+                if (filter === 'all') {
+                    rentalCards.forEach(card => card.style.display = 'block');
+                } else {
+                    rentalCards.forEach(card => {
+                        card.style.display = card.dataset.cat === filter ? "block" : "none";
+                    });
+                }
+
+            });
+        });
+
+
+        const slider = document.getElementById("rcsSlider");
+        const leftBtn = document.querySelector(".rcs-left");
+        const rightBtn = document.querySelector(".rcs-right");
+
+        rightBtn.addEventListener("click", () => {
+            slider.scrollBy({ left: 220, behavior: "smooth" });
+        });
+
+        leftBtn.addEventListener("click", () => {
+            slider.scrollBy({ left: -220, behavior: "smooth" });
+        });
+
+
+        const faqItems = document.querySelectorAll(".faq-item");
+
+        faqItems.forEach(item => {
+            const button = item.querySelector(".faq-question");
+
+            button.addEventListener("click", () => {
+                const isActive = item.classList.contains("active");
+
+                faqItems.forEach(i => {
+                    i.classList.remove("active");
+                    i.querySelector(".faq-answer").style.maxHeight = null;
+                });
+
+                if (!isActive) {
+                    item.classList.add("active");
+                    const answer = item.querySelector(".faq-answer");
+                    answer.style.maxHeight = answer.scrollHeight + "px";
+                }
+            });
+        });
+
+        // Booking Modal JavaScript
+        const modal = document.getElementById('bookingModal');
+        const closeBtn = document.querySelector('.close');
+        const form = document.getElementById('bookingForm');
+        const pickupDateInput = document.getElementById('pickupDate');
+        const returnDateInput = document.getElementById('returnDate');
+
+        // Set today's date as minimum
+        function setMinDates() {
+            const today = new Date().toISOString().split('T')[0];
+            pickupDateInput.min = today;
+            returnDateInput.min = today;
+        }
+
+        // Update return date minimum when pickup date changes
+        pickupDateInput.addEventListener('change', function() {
+            returnDateInput.min = this.value;
+        });
+
+        document.querySelectorAll('.rental-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const carName = this.parentElement.querySelector('h3').textContent;
+                document.getElementById('selectedCar').value = carName;
+                setMinDates();
+                modal.style.display = 'block';
+            });
+        });
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        };
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pickupDate = new Date(pickupDateInput.value);
+            const returnDate = new Date(returnDateInput.value);
+            
+            // Validate return date is after pickup date
+            if (returnDate <= pickupDate) {
+                alert('Return date must be after pickup date');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            let message = 'Booking Request:\n';
+            message += 'Car: ' + formData.get('car') + '\n';
+            message += 'Name: ' + formData.get('name') + '\n';
+            message += 'Phone: ' + formData.get('phone') + '\n';
+            message += 'Email: ' + formData.get('email') + '\n';
+            message += 'Pickup Date: ' + formData.get('pickupDate') + '\n';
+            message += 'Return Date: ' + formData.get('returnDate') + '\n';
+            message += 'Pickup Location: ' + formData.get('pickupLocation') + '\n';
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = 'https://wa.me/923185594817?text=' + encodedMessage;
+            window.open(whatsappUrl, '_blank');
+            modal.style.display = 'none';
+        });
+
+        // Price Estimator Logic
+        const estimatorCar = document.getElementById('estimatorCar');
+        const estimatorDays = document.getElementById('estimatorDays');
+        const dailyRateText = document.getElementById('dailyRate');
+        const totalEstimateText = document.getElementById('totalEstimate');
+        const estimatorBook = document.getElementById('estimatorBook');
+        const estimatorImage = document.getElementById('estimatorImage');
+
+        function updateEstimator() {
+            const price = Number(estimatorCar.value);
+            const days = Math.max(1, Number(estimatorDays.value));
+            const total = price * days;
+            const selectedOption = estimatorCar.options[estimatorCar.selectedIndex];
+            const carName = selectedOption.dataset.name;
+            const imageSrc = selectedOption.dataset.image;
+
+            dailyRateText.textContent = 'Rs' + price.toLocaleString() + '/day';
+            totalEstimateText.textContent = 'Rs' + total.toLocaleString();
+            estimatorDays.value = days;
+            estimatorBook.textContent = 'Book ' + carName;
+            estimatorImage.src = imageSrc;
+            estimatorImage.alt = carName;
+        }
+
+        estimatorCar.addEventListener('change', updateEstimator);
+        estimatorDays.addEventListener('input', updateEstimator);
+
+        estimatorBook.addEventListener('click', function() {
+            const carName = estimatorCar.options[estimatorCar.selectedIndex].dataset.name;
+            const days = Math.max(1, Number(estimatorDays.value));
+            const total = Number(estimatorCar.value) * days;
+            const message = encodeURIComponent(
+                'Rental Estimate:\n' +
+                'Car: ' + carName + '\n' +
+                'Days: ' + days + '\n' +
+                'Daily Rate: Rs' + Number(estimatorCar.value).toLocaleString() + '\n' +
+                'Total Estimate: Rs' + total.toLocaleString() + '\n' +
+                'Please confirm booking details.'
+            );
+            window.open('https://wa.me/923185594817?text=' + message, '_blank');
+        });
+
+        updateEstimator();
+
+        // Gallery Modal Functionality
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const galleryModal = document.getElementById('galleryModal');
+        const galleryModalImage = document.getElementById('galleryModalImage');
+        const galleryCloseBtn = document.querySelector('.gallery-modal-close');
+        const galleryPrevBtn = document.querySelector('.gallery-modal-prev');
+        const galleryNextBtn = document.querySelector('.gallery-modal-next');
+        const galleryCounter = document.getElementById('galleryCounter');
+        const galleryTotal = document.getElementById('galleryTotal');
+
+        let currentGalleryIndex = 0;
+        const galleryImages = [];
+
+        // Populate gallery images array
+        galleryItems.forEach((item) => {
+            galleryImages.push(item.getAttribute('data-fullscreen'));
+        });
+
+        galleryTotal.textContent = galleryImages.length;
+
+        // Open gallery modal on image click
+        galleryItems.forEach((item, index) => {
+            item.addEventListener('click', function() {
+                galleryModal.style.display = 'block';
+                currentGalleryIndex = index;
+                showGalleryImage();
+            });
+        });
+
+        // Close gallery modal
+        galleryCloseBtn.addEventListener('click', function() {
+            galleryModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === galleryModal) {
+                galleryModal.style.display = 'none';
+            }
+        });
+
+        // Gallery navigation
+        galleryNextBtn.addEventListener('click', function() {
+            currentGalleryIndex = (currentGalleryIndex + 1) % galleryImages.length;
+            showGalleryImage();
+        });
+
+        galleryPrevBtn.addEventListener('click', function() {
+            currentGalleryIndex = (currentGalleryIndex - 1 + galleryImages.length) % galleryImages.length;
+            showGalleryImage();
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (galleryModal.style.display === 'block') {
+                if (event.key === 'ArrowRight') {
+                    galleryNextBtn.click();
+                } else if (event.key === 'ArrowLeft') {
+                    galleryPrevBtn.click();
+                } else if (event.key === 'Escape') {
+                    galleryCloseBtn.click();
+                }
+            }
+        });
+
+        function showGalleryImage() {
+            galleryModalImage.src = galleryImages[currentGalleryIndex];
+            galleryCounter.textContent = currentGalleryIndex + 1;
+        }
+    </script>
+</body>
+
+</html>
